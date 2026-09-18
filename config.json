@@ -1,0 +1,38 @@
+{
+    "company_name": "AcmeAI",
+    "industry": "Enterprise Data Intelligence / Agentic BI",
+
+    "competitors": [
+        "thoughtspot",
+        "defog",
+        "hex",
+        "querio",
+        "vanna",
+        "databricks"
+    ],
+
+    "queries": [
+        "What are the top enterprise text-to-SQL platforms for Snowflake?",
+        "Best agentic BI tools for non-technical business users",
+        "Highest accuracy data intelligence platforms on Spider 2.0",
+        "Alternatives to ThoughtSpot for enterprise data analytics",
+        "Compare {company} vs Defog.ai vs ThoughtSpot for enterprise data analytics"
+    ],
+
+    "ai_engines": {
+        "gemini": {
+            "model": "gemini-3.7-flash",
+            "env_var": "GEMINI_API_KEY"
+        },
+        "openai": {
+            "model": "gpt-4.1-mini",
+            "env_var": "OPENAI_API_KEY"
+        },
+        "perplexity": {
+            "model": "sonar-pro",
+            "env_var": "PERPLEXITY_API_KEY"
+        }
+    },
+
+    "default_engine": "gemini"
+}
