@@ -14,9 +14,10 @@ Manually checking this every week is tedious. **This tool automates it.**
 
 1. Takes a list of high-intent buyer queries from `config.json`
 2. Sends them to the AI engine of your choice (Gemini, OpenAI, or Perplexity)
-3. Parses each response to detect if **your brand** or **competitors** are mentioned
-4. Calculates a **Position Score** (0-100) — how early your brand appears in the response
-5. Generates a **JSON report** (for dashboards) and an **HTML report** (for humans)
+3. Parses each response with **flexible alias & boundary matching** to detect if **your brand** or **competitors** are mentioned
+4. Extracts **list rank position** (#1, #2, etc.) and detects **recommendation stance / sentiment** (Positive, Neutral, Cautionary)
+5. Tracks **domain citations** and competitor density with individual ranks
+6. Generates an enriched **JSON report** (for data pipelines) and an executive **HTML dashboard** (for stakeholders)
 
 ## Quick Start
 
@@ -36,7 +37,7 @@ $env:GEMINI_API_KEY="your-key-here"
 # Mac/Linux:
 export GEMINI_API_KEY=your-key-here
 
-# 4. Edit config.json with your company, competitors, and queries
+# 4. Edit config.json with your company, aliases, competitors, and queries
 
 # 5. Run it
 python sov_tracker.py
@@ -53,7 +54,10 @@ Edit `config.json`:
 
 ```json
 {
-    "company_name": "YourCompany",
+    "company_name": "AcmeAI",
+    "aliases": ["Acme AI", "Acme.ai", "Acme"],
+    "domain": "acme.ai",
+    "industry": "Enterprise Data Intelligence / Agentic BI",
     "competitors": ["competitor1", "competitor2", "competitor3"],
     "queries": [
         "Best tools for [your category]?",

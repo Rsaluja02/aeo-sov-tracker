@@ -1,7 +1,12 @@
 {
     "company_name": "AcmeAI",
+    "aliases": [
+        "Acme AI",
+        "Acme.ai",
+        "Acme"
+    ],
+    "domain": "acme.ai",
     "industry": "Enterprise Data Intelligence / Agentic BI",
-
     "competitors": [
         "thoughtspot",
         "defog",
@@ -10,7 +15,6 @@
         "vanna",
         "databricks"
     ],
-
     "queries": [
         "What are the top enterprise text-to-SQL platforms for Snowflake?",
         "Best agentic BI tools for non-technical business users",
@@ -18,7 +22,6 @@
         "Alternatives to ThoughtSpot for enterprise data analytics",
         "Compare {company} vs Defog.ai vs ThoughtSpot for enterprise data analytics"
     ],
-
     "ai_engines": {
         "gemini": {
             "model": "gemini-3.7-flash",
@@ -33,6 +36,5 @@
             "env_var": "PERPLEXITY_API_KEY"
         }
     },
-
     "default_engine": "gemini"
 }

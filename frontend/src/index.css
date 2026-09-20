@@ -1,0 +1,142 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+
+  body {
+    @apply bg-cyber-bg text-cyber-text font-sans;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    min-height: 100vh;
+  }
+
+  * { @apply antialiased; }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: #07090f; }
+  ::-webkit-scrollbar-thumb { background: #1a2d4a; border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: #00e5ff44; }
+}
+
+@layer components {
+  /* ── Neon Borders ── */
+  .border-neon-cyan {
+    @apply border border-cyber-cyan;
+    box-shadow: 0 0 8px rgba(0,229,255,0.25), inset 0 0 8px rgba(0,229,255,0.05);
+  }
+
+  .border-neon-purple {
+    @apply border border-cyber-purple;
+    box-shadow: 0 0 8px rgba(155,48,255,0.25), inset 0 0 8px rgba(155,48,255,0.05);
+  }
+
+  /* ── Cyber Panel ── */
+  .cyber-card {
+    @apply bg-cyber-surface border border-cyber-border rounded-none relative overflow-hidden;
+    background: linear-gradient(135deg, rgba(12,17,32,0.95) 0%, rgba(10,15,26,0.98) 100%);
+  }
+
+  .cyber-card::before {
+    content: '';
+    @apply absolute top-0 left-0 right-0 h-px;
+    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.6), transparent);
+  }
+
+  /* ── Glowing Text ── */
+  .text-neon-cyan {
+    @apply text-cyber-cyan;
+    text-shadow: 0 0 10px rgba(0,229,255,0.7), 0 0 20px rgba(0,229,255,0.3);
+  }
+
+  .text-neon-purple {
+    @apply text-cyber-purple;
+    text-shadow: 0 0 10px rgba(155,48,255,0.7), 0 0 20px rgba(155,48,255,0.3);
+  }
+
+  /* ── Buttons ── */
+  .btn-cyber-primary {
+    @apply font-mono text-xs tracking-widest uppercase px-5 py-2.5 text-cyber-bg bg-cyber-cyan;
+    @apply hover:shadow-neon-cyan transition-all duration-200 active:scale-95;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .btn-cyber-secondary {
+    @apply font-mono text-xs tracking-widest uppercase px-4 py-2 text-cyber-cyan border border-cyber-cyan;
+    @apply hover:bg-cyber-cyan hover:text-cyber-bg hover:shadow-neon-cyan transition-all duration-200 active:scale-95;
+  }
+
+  /* ── Badges ── */
+  .badge-rank {
+    @apply font-mono text-xs px-2 py-0.5 bg-cyber-cyan text-cyber-bg font-bold tracking-wider;
+    clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+  }
+
+  .badge-visible {
+    @apply font-mono text-xs px-2 py-0.5 border border-cyber-green text-cyber-green bg-cyber-green-dim;
+  }
+
+  .badge-missing {
+    @apply font-mono text-xs px-2 py-0.5 border border-cyber-red text-cyber-red bg-cyber-red-dim;
+  }
+
+  .badge-positive {
+    @apply font-mono text-xs px-2 py-0.5 text-cyber-green border border-cyber-green bg-cyber-green-dim;
+  }
+
+  .badge-neutral {
+    @apply font-mono text-xs px-2 py-0.5 text-cyber-yellow border border-cyber-yellow;
+  }
+
+  .badge-critical {
+    @apply font-mono text-xs px-2 py-0.5 text-cyber-red border border-cyber-red bg-cyber-red-dim;
+  }
+
+  /* ── Table ── */
+  .cyber-table th {
+    @apply font-mono text-xs tracking-widest uppercase text-cyber-muted bg-cyber-panel py-3 px-4 border-b border-cyber-border;
+  }
+
+  .cyber-table td {
+    @apply py-3 px-4 border-b border-cyber-faint text-sm;
+  }
+
+  .cyber-table tr:hover td {
+    @apply bg-cyber-panel;
+  }
+
+  /* ── Loading ── */
+  .cyber-spinner {
+    @apply w-4 h-4 border-2 border-cyber-cyan-dim border-t-cyber-cyan rounded-full animate-spin;
+  }
+
+  /* ── Corner accent ── */
+  .corner-accent::after {
+    content: '';
+    @apply absolute bottom-0 right-0 w-4 h-4 border-b border-r border-cyber-cyan;
+    opacity: 0.4;
+  }
+}
+
+@layer utilities {
+  .font-mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+
+  .scanline {
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.04) 0px,
+      rgba(0,0,0,0.04) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+  }
+
+  .clip-cyber {
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+  }
+}
