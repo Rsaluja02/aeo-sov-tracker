@@ -8,6 +8,7 @@ import AuditModal from './components/AuditModal'
 import SettingsDrawer from './components/SettingsDrawer'
 import LandingPage from './components/LandingPage'
 import { getConfig, getLatest, getSample } from './api'
+import { DEMO_CONFIG, DEMO_AUDIT_DATA } from './demoData'
 import { RefreshCw, WifiOff } from 'lucide-react'
 
 function StatusBar({ data }) {
@@ -54,12 +55,11 @@ function EmptyState({ onRun }) {
 
 function BackendOffline() {
   return (
-    <div className="fixed bottom-4 right-4 cyber-card border-neon-cyan px-4 py-3 flex items-center gap-3 z-40 font-mono text-xs">
-      <WifiOff className="w-4 h-4 text-cyber-red" />
-      <div>
-        <p className="text-cyber-red font-bold tracking-wider">BACKEND OFFLINE</p>
-        <p className="text-cyber-muted mt-0.5">Showing sample data · Start: <span className="text-cyber-cyan">py backend/api.py</span></p>
-      </div>
+    <div className="fixed bottom-4 right-4 cyber-card px-4 py-2.5 flex items-center gap-2.5 z-40 text-xs">
+      <WifiOff className="w-3.5 h-3.5 text-zinc-500" />
+      <span className="text-zinc-600 font-medium">
+        Static Demo Mode · Run <code className="font-mono text-zinc-900">py backend/api.py</code> locally for live AI scans
+      </span>
     </div>
   )
 }
@@ -83,13 +83,14 @@ export default function App() {
       setData(latest)
       setBackendOnline(true)
     } catch {
-      // Backend offline — fall back to sample data
+      // Backend offline (e.g. GitHub Pages) — fall back to static demo data
       setBackendOnline(false)
+      setConfig(DEMO_CONFIG)
       try {
         const sample = await getSample()
         setData(sample)
       } catch {
-        // completely offline
+        setData(DEMO_AUDIT_DATA)
       }
     } finally {
       setLoading(false)
