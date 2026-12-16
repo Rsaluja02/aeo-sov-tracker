@@ -1,12 +1,14 @@
 import { useState, useEffect, useCallback } from 'react'
-import Navbar from './components/Navbar'
+import SidebarShell from './components/SidebarShell'
 import MetricCards from './components/MetricCards'
+import ExecutiveInsights from './components/ExecutiveInsights'
 import CompetitorMatrix from './components/CompetitorMatrix'
 import QueryExplorer from './components/QueryExplorer'
 import AuditModal from './components/AuditModal'
 import SettingsDrawer from './components/SettingsDrawer'
+import LandingPage from './components/LandingPage'
 import { getConfig, getLatest, getSample } from './api'
-import { RefreshCw, Wifi, WifiOff } from 'lucide-react'
+import { RefreshCw, WifiOff } from 'lucide-react'
 
 function StatusBar({ data }) {
   if (!data) return null
@@ -70,6 +72,8 @@ export default function App() {
   const [auditOpen, setAuditOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [backendOnline, setBackendOnline] = useState(true)
+  const [view, setView] = useState('dashboard')
+  const [searchQuery, setSearchQuery] = useState('')
 
   const loadData = useCallback(async () => {
     setLoading(true)
@@ -97,6 +101,7 @@ export default function App() {
   const handleAuditComplete = (result) => {
     setData(result)
     setAuditOpen(false)
+    setView('dashboard')
   }
 
   const handleConfigSaved = (newConfig) => {
@@ -117,36 +122,62 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-cyber-bg">
-      <Navbar
+    <>
+      <SidebarShell
         company={config?.company_name || data?.meta?.company}
         engine={config?.default_engine || data?.meta?.engine}
+        view={view}
+        onChangeView={setView}
         onRunAudit={() => setAuditOpen(true)}
+        onOpenSettings={() => setSettingsOpen(true)}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
         running={running}
-        onSettings={() => setSettingsOpen(true)}
-      />
+      >
+        {view === 'landing' ? (
+          <LandingPage
+            config={config}
+            onSaved={handleConfigSaved}
+            onRunAudit={() => setAuditOpen(true)}
+            onViewDashboard={() => setView('dashboard')}
+            hasAuditData={Boolean(data)}
+          />
+        ) : data ? (
+          <div className="space-y-6">
+            <StatusBar data={data} />
 
-      <main className="max-w-screen-2xl mx-auto px-6 py-8 space-y-6">
-        {/* Status bar */}
-        {data && <StatusBar data={data} />}
+            {/* Row 1: Hero Overview (6) + Visibility Rate (3) + Avg Position (3) */}
+            <MetricCards
+              data={data}
+              company={data.meta?.company || config?.company_name}
+              onJumpToQueries={() => document.getElementById('query-explorer')?.scrollIntoView({ behavior: 'smooth' })}
+              onJumpToSetup={() => setView('landing')}
+            />
 
-        {/* Metric KPIs */}
-        {data ? (
-          <>
-            <MetricCards data={data} />
-            <CompetitorMatrix
-              results={data.results}
+            {/* Row 2: Capsule Bar Chart (8) + Sparkline & Donut (4) */}
+            <ExecutiveInsights
+              data={data}
               company={data.meta?.company || config?.company_name}
+              onRunAudit={() => setAuditOpen(true)}
             />
-            <QueryExplorer
-              results={data.results}
-              company={data.meta?.company || config?.company_name}
-            />
-          </>
+
+            {/* Row 3: BoardUI Query Table (8) + Top Competitors List (4) */}
+            <div id="query-explorer" className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              <div className="xl:col-span-8">
+                <QueryExplorer
+                  results={data.results}
+                  searchQuery={searchQuery}
+                />
+              </div>
+              <div className="xl:col-span-4">
+                <CompetitorMatrix results={data.results} />
+              </div>
+            </div>
+          </div>
         ) : (
           <EmptyState onRun={() => setAuditOpen(true)} />
         )}
-      </main>
+      </SidebarShell>
 
       {/* Modals */}
       <AuditModal
@@ -164,6 +195,6 @@ export default function App() {
       />
 
       {!backendOnline && <BackendOffline />}
-    </div>
+    </>
   )
 }

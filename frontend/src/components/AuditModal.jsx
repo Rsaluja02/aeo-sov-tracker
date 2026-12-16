@@ -42,6 +42,7 @@ export default function AuditModal({ open, onClose, config, onComplete }) {
       })
       setLog(prev => [...prev, msgs[msgs.length - 1], '✓ AUDIT COMPLETE'])
       setStatus('done')
+      setApiKey('')
       onComplete?.(result)
     } catch (err) {
       const msg = err.response?.data?.error || err.message || 'Audit failed'
@@ -52,6 +53,7 @@ export default function AuditModal({ open, onClose, config, onComplete }) {
   }
 
   const handleClose = () => {
+    setApiKey('')
     setStatus('idle')
     setLog([])
     setErrMsg('')
@@ -102,9 +104,9 @@ export default function AuditModal({ open, onClose, config, onComplete }) {
                     <button
                       key={e}
                       onClick={() => setEngine(e)}
-                      className={`flex-1 font-mono text-xs py-2 tracking-widest uppercase transition-all ${
+                      className={`flex-1 font-mono text-xs py-2 rounded-lg tracking-wider uppercase transition-all ${
                         engine === e
-                          ? 'bg-cyber-cyan text-cyber-bg font-bold'
+                          ? 'bg-cyber-cyan text-white font-semibold'
                           : 'border border-cyber-border text-cyber-muted hover:border-cyber-cyan hover:text-cyber-cyan'
                       }`}
                     >
@@ -124,8 +126,12 @@ export default function AuditModal({ open, onClose, config, onComplete }) {
                   value={apiKey}
                   onChange={e => setApiKey(e.target.value)}
                   placeholder={`${engine.toUpperCase()}_API_KEY`}
-                  className="w-full bg-cyber-bg border border-cyber-border px-4 py-2.5 font-mono text-xs text-cyber-text placeholder-cyber-muted focus:outline-none focus:border-cyber-cyan transition-colors"
+                  autoComplete="off"
+                  className="w-full rounded-lg bg-cyber-bg border border-cyber-border px-4 py-2.5 font-mono text-xs text-cyber-text placeholder-cyber-muted focus:outline-none focus:border-cyber-cyan transition-colors"
                 />
+                <p className="text-[11px] text-cyber-muted mt-1.5">
+                  Used in memory for this scan only — never saved to browser storage or config.
+                </p>
                 {errMsg && (
                   <p className="font-mono text-xs text-cyber-red mt-1 flex items-center gap-1">
                     <AlertTriangle className="w-3 h-3" /> {errMsg}

@@ -1,142 +1,156 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
 
   body {
     @apply bg-cyber-bg text-cyber-text font-sans;
-    background-image:
-      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  h1, h2, h3 {
+    font-family: "Bricolage Grotesque", system-ui, sans-serif;
   }
 
   * { @apply antialiased; }
-  ::-webkit-scrollbar { width: 4px; height: 4px; }
-  ::-webkit-scrollbar-track { background: #07090f; }
-  ::-webkit-scrollbar-thumb { background: #1a2d4a; border-radius: 2px; }
-  ::-webkit-scrollbar-thumb:hover { background: #00e5ff44; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #f1f5f9; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 }
 
 @layer components {
-  /* ── Neon Borders ── */
   .border-neon-cyan {
-    @apply border border-cyber-cyan;
-    box-shadow: 0 0 8px rgba(0,229,255,0.25), inset 0 0 8px rgba(0,229,255,0.05);
+    @apply border border-cyber-cyan/40;
   }
 
   .border-neon-purple {
-    @apply border border-cyber-purple;
-    box-shadow: 0 0 8px rgba(155,48,255,0.25), inset 0 0 8px rgba(155,48,255,0.05);
+    @apply border border-cyber-purple/40;
   }
 
-  /* ── Cyber Panel ── */
+  /* Clean ShadcnSpace Card */
   .cyber-card {
-    @apply bg-cyber-surface border border-cyber-border rounded-none relative overflow-hidden;
-    background: linear-gradient(135deg, rgba(12,17,32,0.95) 0%, rgba(10,15,26,0.98) 100%);
+    @apply bg-white border border-zinc-200 rounded-xl shadow-card relative overflow-hidden;
   }
 
-  .cyber-card::before {
-    content: '';
-    @apply absolute top-0 left-0 right-0 h-px;
-    background: linear-gradient(90deg, transparent, rgba(0,229,255,0.6), transparent);
-  }
-
-  /* ── Glowing Text ── */
-  .text-neon-cyan {
-    @apply text-cyber-cyan;
-    text-shadow: 0 0 10px rgba(0,229,255,0.7), 0 0 20px rgba(0,229,255,0.3);
-  }
-
-  .text-neon-purple {
-    @apply text-cyber-purple;
-    text-shadow: 0 0 10px rgba(155,48,255,0.7), 0 0 20px rgba(155,48,255,0.3);
-  }
-
-  /* ── Buttons ── */
+  /* Buttons */
   .btn-cyber-primary {
-    @apply font-mono text-xs tracking-widest uppercase px-5 py-2.5 text-cyber-bg bg-cyber-cyan;
-    @apply hover:shadow-neon-cyan transition-all duration-200 active:scale-95;
-    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    @apply text-xs font-medium px-4 py-2 text-white bg-zinc-900 rounded-lg whitespace-nowrap;
+    @apply hover:bg-zinc-800 transition-colors active:scale-[0.98];
   }
 
   .btn-cyber-secondary {
-    @apply font-mono text-xs tracking-widest uppercase px-4 py-2 text-cyber-cyan border border-cyber-cyan;
-    @apply hover:bg-cyber-cyan hover:text-cyber-bg hover:shadow-neon-cyan transition-all duration-200 active:scale-95;
+    @apply text-xs font-medium px-4 py-2 text-zinc-900 border border-zinc-200 bg-white rounded-lg whitespace-nowrap;
+    @apply hover:bg-zinc-50 transition-colors active:scale-[0.98];
   }
 
-  /* ── Badges ── */
+  /* Badges */
   .badge-rank {
-    @apply font-mono text-xs px-2 py-0.5 bg-cyber-cyan text-cyber-bg font-bold tracking-wider;
-    clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+    @apply font-mono text-xs px-2.5 py-0.5 bg-zinc-900 text-white font-medium rounded-full whitespace-nowrap;
   }
 
   .badge-visible {
-    @apply font-mono text-xs px-2 py-0.5 border border-cyber-green text-cyber-green bg-cyber-green-dim;
+    @apply font-mono text-xs px-2.5 py-0.5 text-teal-700 bg-teal-500/10 rounded-full font-medium whitespace-nowrap;
   }
 
   .badge-missing {
-    @apply font-mono text-xs px-2 py-0.5 border border-cyber-red text-cyber-red bg-cyber-red-dim;
+    @apply font-mono text-xs px-2.5 py-0.5 text-red-600 bg-red-500/10 rounded-full font-medium whitespace-nowrap;
   }
 
   .badge-positive {
-    @apply font-mono text-xs px-2 py-0.5 text-cyber-green border border-cyber-green bg-cyber-green-dim;
+    @apply font-mono text-xs px-2.5 py-0.5 text-teal-700 bg-teal-500/10 rounded-full font-medium whitespace-nowrap;
   }
 
   .badge-neutral {
-    @apply font-mono text-xs px-2 py-0.5 text-cyber-yellow border border-cyber-yellow;
+    @apply font-mono text-xs px-2.5 py-0.5 text-amber-700 bg-amber-500/10 rounded-full font-medium whitespace-nowrap;
   }
 
   .badge-critical {
-    @apply font-mono text-xs px-2 py-0.5 text-cyber-red border border-cyber-red bg-cyber-red-dim;
+    @apply font-mono text-xs px-2.5 py-0.5 text-red-600 bg-red-500/10 rounded-full font-medium whitespace-nowrap;
   }
 
-  /* ── Table ── */
+  /* Table */
   .cyber-table th {
-    @apply font-mono text-xs tracking-widest uppercase text-cyber-muted bg-cyber-panel py-3 px-4 border-b border-cyber-border;
+    @apply font-mono text-xs font-semibold tracking-wider uppercase text-cyber-muted bg-cyber-panel py-3 px-4 border-b border-cyber-border text-left;
   }
 
   .cyber-table td {
-    @apply py-3 px-4 border-b border-cyber-faint text-sm;
+    @apply py-3.5 px-4 border-b border-cyber-border text-sm;
   }
 
   .cyber-table tr:hover td {
-    @apply bg-cyber-panel;
+    @apply bg-cyber-panel/70;
   }
 
-  /* ── Loading ── */
+  /* Loading */
   .cyber-spinner {
     @apply w-4 h-4 border-2 border-cyber-cyan-dim border-t-cyber-cyan rounded-full animate-spin;
   }
 
-  /* ── Corner accent ── */
-  .corner-accent::after {
-    content: '';
-    @apply absolute bottom-0 right-0 w-4 h-4 border-b border-r border-cyber-cyan;
-    opacity: 0.4;
+  /* ── BoardUI Table (.bui-table) ── */
+  .bui-table-scroller {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      black var(--bui-table-fade-left, 0px),
+      black calc(100% - var(--bui-table-fade-right, 0px)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      black var(--bui-table-fade-left, 0px),
+      black calc(100% - var(--bui-table-fade-right, 0px)),
+      transparent 100%
+    );
+  }
+  .bui-table-scroller::-webkit-scrollbar {
+    display: none;
+  }
+  .bui-table {
+    @apply w-full border-collapse text-left;
+  }
+  .bui-table thead.react-aria-TableHeader {
+    @apply bg-cyber-panel/80 border-b border-cyber-border;
+  }
+  .bui-table th.react-aria-Column {
+    @apply px-4 py-3 font-mono text-xs font-semibold uppercase tracking-wider text-cyber-muted whitespace-nowrap select-none outline-none;
+  }
+  .bui-table th.react-aria-Column[data-allows-sorting] {
+    @apply cursor-pointer hover:text-cyber-text transition-colors;
+  }
+  .bui-table th.react-aria-Column[data-focus-visible] {
+    @apply ring-2 ring-inset ring-cyber-cyan;
+  }
+  .bui-table tr.react-aria-Row {
+    @apply h-16 border-b border-cyber-border last:border-b-0 transition-colors outline-none;
+  }
+  .bui-table.bui-table-sm tr.react-aria-Row {
+    @apply h-12;
+  }
+  .bui-table tr.react-aria-Row:hover,
+  .bui-table tr.react-aria-Row[data-hovered] {
+    @apply bg-cyber-panel/60;
+  }
+  .bui-table tr.react-aria-Row[data-selected] {
+    @apply bg-cyber-cyan-dim/40;
+  }
+  .bui-table tr.react-aria-Row[data-focus-visible] {
+    @apply ring-2 ring-inset ring-cyber-cyan;
+  }
+  .bui-table td.react-aria-Cell {
+    @apply px-4 py-2.5 text-sm text-cyber-text align-middle outline-none;
   }
 }
 
 @layer utilities {
-  .font-mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
-
-  .scanline {
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(0,0,0,0.04) 0px,
-      rgba(0,0,0,0.04) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-    pointer-events: none;
-  }
-
-  .clip-cyber {
-    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
-  }
+  .font-mono { font-family: 'IBM Plex Mono', ui-monospace, monospace; }
+  .font-display { font-family: 'Bricolage Grotesque', system-ui, sans-serif; }
 }

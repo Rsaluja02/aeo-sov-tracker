@@ -1,6 +1,14 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronDown, ExternalLink } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { motion } from 'framer-motion'
+import { ExternalLink, Eye, ChevronDown, ArrowUpDown } from 'lucide-react'
+import {
+  Table,
+  TableHeader,
+  TableColumn,
+  TableBody,
+  TableRow,
+  TableCell,
+} from './ui/Table'
 
 function StatusBadge({ result }) {
   if (!result.company_visible) {
@@ -15,7 +23,7 @@ function StatusBadge({ result }) {
 function SentimentBadge({ sentiment }) {
   if (sentiment === 'Positive') return <span className="badge-positive">▲ POSITIVE</span>
   if (sentiment === 'Critical') return <span className="badge-critical">▼ CAUTIONARY</span>
-  if (sentiment === 'Neutral')  return <span className="badge-neutral">● NEUTRAL</span>
+  if (sentiment === 'Neutral') return <span className="badge-neutral">● NEUTRAL</span>
   return <span className="font-mono text-xs text-cyber-muted">—</span>
 }
 
@@ -24,120 +32,160 @@ function ScorePill({ score }) {
   return <span className={`font-mono text-sm font-bold ${color}`}>{score}</span>
 }
 
-function ExpandedRow({ result }) {
+function EvidencePanel({ result }) {
+  if (!result) return null
   const comps = result.competitors_visible || []
   const ranks = result.competitor_ranks || {}
 
   return (
-    <motion.div
-      initial={{ opacity: 0, height: 0 }}
-      animate={{ opacity: 1, height: 'auto' }}
-      exit={{ opacity: 0, height: 0 }}
-      transition={{ duration: 0.25 }}
-      className="overflow-hidden"
-    >
-      <div className="px-4 py-4 bg-cyber-bg border-b border-cyber-faint space-y-4">
-        {/* Evidence snippet */}
-        {result.mention_snippet && (
-          <div>
-            <p className="font-mono text-xs text-cyber-muted uppercase tracking-widest mb-2">
-              // AI Evidence Snippet
-            </p>
-            <div className="border-l-2 border-cyber-cyan pl-4">
-              <p className="text-sm text-cyber-text italic leading-relaxed">
-                "{result.mention_snippet}"
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* Competitor detail */}
-        {comps.length > 0 && (
-          <div>
-            <p className="font-mono text-xs text-cyber-muted uppercase tracking-widest mb-2">
-              // Competitors Detected
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {comps.map(c => (
-                <span key={c} className="font-mono text-xs px-3 py-1 border border-cyber-faint text-cyber-muted">
-                  {c}
-                  {ranks[c] && (
-                    <span className="text-cyber-red ml-1.5">#{ranks[c]}</span>
-                  )}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Citations */}
-        {result.citations?.length > 0 && (
-          <div>
-            <p className="font-mono text-xs text-cyber-muted uppercase tracking-widest mb-2">
-              // Source Citations
-            </p>
-            <div className="flex flex-col gap-1">
-              {result.citations.slice(0, 3).map((url, i) => (
-                <a
-                  key={i}
-                  href={url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-mono text-xs text-cyber-cyan hover:underline flex items-center gap-1.5"
-                >
-                  <ExternalLink className="w-3 h-3" />
-                  {url.slice(0, 70)}…
-                </a>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Stats row */}
-        <div className="flex gap-6 font-mono text-xs text-cyber-muted pt-1 border-t border-cyber-faint">
-          <span>Response length: <span className="text-cyber-text">{result.response_length?.toLocaleString() || '—'} chars</span></span>
-          <span>Matched variant: <span className="text-cyber-cyan">{result.matched_variant || '—'}</span></span>
-          {result.domain_cited && <span className="text-cyber-green">✓ Domain Cited</span>}
-        </div>
+    <div className="border-t border-cyber-border bg-cyber-panel/50 px-6 py-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-cyber-cyan">
+          Evidence Inspector · {result.query}
+        </p>
+        <StatusBadge result={result} />
       </div>
-    </motion.div>
+
+      {result.mention_snippet && (
+        <div className="border-l-2 border-cyber-cyan pl-4 py-1 bg-cyber-surface rounded-r-lg">
+          <p className="text-sm text-cyber-text italic leading-relaxed">
+            &ldquo;{result.mention_snippet}&rdquo;
+          </p>
+        </div>
+      )}
+
+      {comps.length > 0 && (
+        <div>
+          <p className="font-mono text-xs font-semibold text-cyber-muted uppercase tracking-wider mb-2">
+            Competitors Detected
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {comps.map((c) => (
+              <span
+                key={c}
+                className="font-mono text-xs px-3 py-1 rounded-md border border-cyber-border bg-cyber-surface text-cyber-text"
+              >
+                {c}
+                {ranks[c] && <span className="text-cyber-red ml-1.5 font-semibold">#{ranks[c]}</span>}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {result.citations?.length > 0 && (
+        <div>
+          <p className="font-mono text-xs font-semibold text-cyber-muted uppercase tracking-wider mb-2">
+            Source Citations
+          </p>
+          <div className="flex flex-col gap-1">
+            {result.citations.slice(0, 3).map((url, i) => (
+              <a
+                key={i}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-xs text-cyber-cyan hover:underline inline-flex items-center gap-1.5"
+              >
+                <ExternalLink className="w-3 h-3" />
+                {url.slice(0, 72)}…
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-6 font-mono text-xs text-cyber-muted pt-2 border-t border-cyber-border">
+        <span>
+          Response length: <strong className="text-cyber-text">{result.response_length?.toLocaleString() || '—'} chars</strong>
+        </span>
+        <span>
+          Matched variant: <strong className="text-cyber-cyan">{result.matched_variant || '—'}</strong>
+        </span>
+        {result.domain_cited && <span className="text-cyber-green font-semibold">✓ Domain Cited</span>}
+      </div>
+    </div>
   )
 }
 
-export default function QueryExplorer({ results = [], company }) {
-  const [expanded, setExpanded] = useState(null)
+export default function QueryExplorer({ results = [], searchQuery = '' }) {
   const [filter, setFilter] = useState('ALL')
+  const [size, setSize] = useState('md')
+  const [selectedQuery, setSelectedQuery] = useState(null)
+  const [sortDescriptor, setSortDescriptor] = useState({ column: 'index', direction: 'ascending' })
 
   const filters = ['ALL', 'VISIBLE', 'MISSING', 'POSITIVE']
-  const filtered = results.filter(r => {
-    if (filter === 'VISIBLE')  return r.company_visible
-    if (filter === 'MISSING')  return !r.company_visible
-    if (filter === 'POSITIVE') return r.sentiment === 'Positive'
-    return true
-  })
+
+  const rows = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    const indexed = results.map((r, i) => ({ ...r, _idx: i }))
+    const filtered = indexed.filter((r) => {
+      if (q && !r.query.toLowerCase().includes(q)) return false
+      if (filter === 'VISIBLE') return r.company_visible
+      if (filter === 'MISSING') return !r.company_visible
+      if (filter === 'POSITIVE') return r.sentiment === 'Positive'
+      return true
+    })
+
+    const sorted = [...filtered].sort((a, b) => {
+      let cmp = 0
+      if (sortDescriptor.column === 'score') {
+        cmp = (a.position_score || 0) - (b.position_score || 0)
+      } else if (sortDescriptor.column === 'status') {
+        cmp = Number(Boolean(a.company_visible)) - Number(Boolean(b.company_visible))
+      } else {
+        cmp = a._idx - b._idx
+      }
+      return sortDescriptor.direction === 'descending' ? -cmp : cmp
+    })
+    return sorted
+  }, [results, filter, sortDescriptor, searchQuery])
+
+  const inspectedResult = useMemo(
+    () => rows.find((r) => r._idx === selectedQuery) || null,
+    [rows, selectedQuery]
+  )
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.35 }}
+      transition={{ delay: 0.3 }}
       className="cyber-card"
     >
       {/* Header */}
-      <div className="px-6 py-4 border-b border-cyber-border flex items-center justify-between gap-4">
-        <h2 className="font-mono text-xs tracking-widest uppercase text-cyber-muted">
-          // Query Intelligence Explorer
-        </h2>
+      <div className="px-6 py-4 border-b border-cyber-border flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <h2 className="font-mono text-xs font-semibold tracking-wider uppercase text-cyber-muted">
+            Query Intelligence Explorer
+          </h2>
+          <div className="hidden sm:flex items-center border border-cyber-border rounded-lg p-0.5 bg-cyber-panel">
+            {['sm', 'md'].map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setSize(s)}
+                className={`font-mono text-[11px] uppercase px-2 py-0.5 rounded-md transition-colors ${
+                  size === s ? 'bg-cyber-surface text-cyber-text font-semibold shadow-sm' : 'text-cyber-muted'
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* Filter pills */}
-        <div className="flex gap-1">
-          {filters.map(f => (
+        <div className="flex flex-wrap gap-1.5">
+          {filters.map((f) => (
             <button
               key={f}
+              type="button"
               onClick={() => setFilter(f)}
-              className={`font-mono text-xs px-3 py-1 tracking-widest transition-all ${
+              className={`font-mono text-xs px-3 py-1 rounded-md tracking-wider transition-all ${
                 filter === f
-                  ? 'bg-cyber-cyan text-cyber-bg font-bold'
-                  : 'text-cyber-muted border border-cyber-faint hover:border-cyber-cyan hover:text-cyber-cyan'
+                  ? 'bg-cyber-cyan text-white font-semibold'
+                  : 'text-cyber-muted border border-cyber-border bg-cyber-bg hover:border-cyber-cyan hover:text-cyber-cyan'
               }`}
             >
               {f}
@@ -146,69 +194,108 @@ export default function QueryExplorer({ results = [], company }) {
         </div>
       </div>
 
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full cyber-table">
-          <thead>
-            <tr>
-              <th className="w-8 text-center">#</th>
-              <th>Buyer Intent Query</th>
-              <th className="text-center">Status</th>
-              <th className="text-center">Stance</th>
-              <th className="text-center">Score</th>
-              <th className="text-center">Competitors</th>
-              <th className="w-8" />
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((r, i) => (
-              <>
-                <tr
-                  key={i}
-                  className="cursor-pointer"
-                  onClick={() => setExpanded(expanded === i ? null : i)}
-                >
-                  <td className="text-center font-mono text-xs text-cyber-muted">{String(i + 1).padStart(2, '0')}</td>
-                  <td>
-                    <span className="font-medium text-cyber-text leading-snug line-clamp-1">
-                      {r.query}
-                    </span>
-                  </td>
-                  <td className="text-center"><StatusBadge result={r} /></td>
-                  <td className="text-center"><SentimentBadge sentiment={r.sentiment} /></td>
-                  <td className="text-center"><ScorePill score={r.position_score} /></td>
-                  <td className="text-center">
-                    <span className={`font-mono text-xs ${r.competitor_count > 0 ? 'text-cyber-red' : 'text-cyber-muted'}`}>
-                      {r.competitor_count > 0 ? `${r.competitor_count} rivals` : '—'}
-                    </span>
-                  </td>
-                  <td className="text-center">
-                    <ChevronDown
-                      className={`w-4 h-4 text-cyber-muted transition-transform ${expanded === i ? 'rotate-180' : ''}`}
-                    />
-                  </td>
-                </tr>
-                <AnimatePresence>
-                  {expanded === i && (
-                    <tr key={`${i}-expanded`}>
-                      <td colSpan={7} className="p-0">
-                        <ExpandedRow result={r} />
-                      </td>
-                    </tr>
-                  )}
-                </AnimatePresence>
-              </>
-            ))}
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={7} className="text-center py-12 font-mono text-xs text-cyber-muted">
-                  NO RESULTS MATCHING FILTER: {filter}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      {/* BoardUI Table */}
+      <Table
+        size={size}
+        aria-label="Query Intelligence Explorer"
+        sortDescriptor={sortDescriptor}
+        onSortChange={setSortDescriptor}
+        className="min-w-[620px]"
+      >
+        <TableHeader>
+          <TableColumn id="index" allowsSorting className="w-14">
+            <span className="inline-flex items-center gap-1"># <ArrowUpDown className="w-3 h-3 opacity-60" /></span>
+          </TableColumn>
+          <TableColumn id="query" isRowHeader className="min-w-[180px]">
+            Buyer Intent Query
+          </TableColumn>
+          <TableColumn id="status" allowsSorting>
+            <span className="inline-flex items-center gap-1">Status <ArrowUpDown className="w-3 h-3 opacity-60" /></span>
+          </TableColumn>
+          <TableColumn id="stance">Stance</TableColumn>
+          <TableColumn id="score" allowsSorting>
+            <span className="inline-flex items-center gap-1">Score <ArrowUpDown className="w-3 h-3 opacity-60" /></span>
+          </TableColumn>
+          <TableColumn id="competitors">Competitors</TableColumn>
+          <TableColumn id="actions" className="text-right">
+            Actions
+          </TableColumn>
+        </TableHeader>
+        <TableBody
+          items={rows}
+          renderEmptyState={() => (
+            <div className="py-12 text-center font-mono text-xs text-cyber-muted">
+              NO RESULTS MATCHING FILTER: {filter}
+            </div>
+          )}
+        >
+          {(r) => {
+            const isInspected = selectedQuery === r._idx
+            return (
+              <TableRow
+                key={r._idx}
+                id={String(r._idx)}
+                onAction={() => setSelectedQuery(isInspected ? null : r._idx)}
+              >
+                <TableCell className="font-mono text-xs text-cyber-muted">
+                  {String(r._idx + 1).padStart(2, '0')}
+                </TableCell>
+                <TableCell>
+                  <span className="font-medium text-cyber-text leading-snug line-clamp-1">
+                    {r.query}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <StatusBadge result={r} />
+                </TableCell>
+                <TableCell>
+                  <SentimentBadge sentiment={r.sentiment} />
+                </TableCell>
+                <TableCell>
+                  <div className="flex items-center gap-2.5 min-w-[96px]">
+                    <div className="h-1.5 flex-1 bg-zinc-100 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          (r.position_score || 0) >= 80
+                            ? 'bg-teal-600'
+                            : (r.position_score || 0) > 0
+                            ? 'bg-amber-500'
+                            : 'bg-zinc-300'
+                        }`}
+                        style={{ width: `${r.position_score || 0}%` }}
+                      />
+                    </div>
+                    <ScorePill score={r.position_score} />
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <span className={`font-mono text-xs ${r.competitor_count > 0 ? 'text-cyber-red font-medium' : 'text-cyber-muted'}`}>
+                    {r.competitor_count > 0 ? `${r.competitor_count} rivals` : '—'}
+                  </span>
+                </TableCell>
+                <TableCell className="text-right">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedQuery(isInspected ? null : r._idx)}
+                    aria-expanded={isInspected}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border font-mono text-xs transition-colors whitespace-nowrap ${
+                      isInspected
+                        ? 'border-cyber-cyan bg-cyber-cyan-dim text-cyber-cyan font-semibold'
+                        : 'border-cyber-border bg-cyber-surface text-cyber-muted hover:text-cyber-text hover:border-cyber-faint'
+                    }`}
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    {isInspected ? 'Hide' : 'Inspect'}
+                    <ChevronDown className={`w-3 h-3 transition-transform ${isInspected ? 'rotate-180' : ''}`} />
+                  </button>
+                </TableCell>
+              </TableRow>
+            )
+          }}
+        </TableBody>
+      </Table>
+
+      {inspectedResult && <EvidencePanel result={inspectedResult} />}
     </motion.div>
   )
 }

@@ -1,129 +1,82 @@
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts'
-import { motion } from 'framer-motion'
-
-const CustomTooltip = ({ active, payload, label }) => {
-  if (!active || !payload?.length) return null
-  return (
-    <div className="cyber-card border-neon-cyan px-4 py-3 text-xs font-mono">
-      <p className="text-cyber-cyan mb-1">{label}</p>
-      {payload.map(p => (
-        <p key={p.name} className="text-cyber-text">
-          {p.name}: <span className="text-cyber-cyan font-bold">{p.value}</span>
-        </p>
-      ))}
-    </div>
-  )
-}
-
-export default function CompetitorMatrix({ results = [], company }) {
+export default function CompetitorMatrix({ results = [] }) {
   if (!results.length) return null
 
-  // Aggregate competitor data across all queries
   const competitorMap = {}
-  results.forEach(r => {
-    ;(r.competitors_visible || []).forEach(c => {
-      if (!competitorMap[c]) competitorMap[c] = { appearances: 0, rank1: 0, avgRank: [] }
+  results.forEach((r) => {
+    ;(r.competitors_visible || []).forEach((c) => {
+      if (!competitorMap[c]) competitorMap[c] = { appearances: 0, rank1: 0, ranks: [] }
       competitorMap[c].appearances++
       const rank = r.competitor_ranks?.[c]
       if (rank === 1) competitorMap[c].rank1++
-      if (rank) competitorMap[c].avgRank.push(rank)
+      if (rank) competitorMap[c].ranks.push(rank)
     })
   })
 
-  const chartData = Object.entries(competitorMap)
+  const rivals = Object.entries(competitorMap)
     .map(([name, d]) => ({
       name: name.charAt(0).toUpperCase() + name.slice(1),
+      initial: name.charAt(0).toUpperCase(),
       appearances: d.appearances,
-      rank1Count: d.rank1,
-      avgRank: d.avgRank.length ? (d.avgRank.reduce((a, b) => a + b, 0) / d.avgRank.length).toFixed(1) : '—',
+      rank1: d.rank1,
+      avgRank: d.ranks.length ? (d.ranks.reduce((a, b) => a + b, 0) / d.ranks.length).toFixed(1) : '—',
     }))
     .sort((a, b) => b.appearances - a.appearances)
 
-  // Company visibility per query (for the mini heatmap)
-  const visibilityRow = results.map(r => ({
-    short: r.query.slice(0, 28) + '…',
-    visible: r.company_visible,
-    rank: r.list_rank,
-    score: r.position_score,
-  }))
+  const badgeTints = [
+    'bg-zinc-900 text-white',
+    'bg-teal-500/10 text-teal-700',
+    'bg-orange-500/10 text-orange-700',
+    'bg-sky-500/10 text-sky-700',
+    'bg-zinc-100 text-zinc-700',
+  ]
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.25 }}
-      className="cyber-card p-6"
-    >
-      <h2 className="font-mono text-xs tracking-widest uppercase text-cyber-muted mb-6">
-        // Competitor Density Matrix
-      </h2>
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Bar chart */}
-        <div>
-          <p className="font-mono text-xs text-cyber-muted mb-4 uppercase tracking-wider">
-            Query Appearances
-          </p>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={chartData} layout="vertical" barCategoryGap={8}>
-              <XAxis
-                type="number"
-                tick={{ fill: '#4a6080', fontSize: 10, fontFamily: 'JetBrains Mono' }}
-                tickLine={false}
-                axisLine={{ stroke: '#1a2d4a' }}
-                allowDecimals={false}
-              />
-              <YAxis
-                dataKey="name"
-                type="category"
-                width={90}
-                tick={{ fill: '#e2e8f0', fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                tickLine={false}
-                axisLine={false}
-              />
-              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'rgba(0,229,255,0.04)' }} />
-              <Bar dataKey="appearances" radius={0} maxBarSize={14}>
-                {chartData.map((entry, i) => (
-                  <Cell
-                    key={i}
-                    fill={i === 0 ? '#ff2d6e' : i === 1 ? '#9b30ff' : '#1a2d4a'}
-                    stroke={i === 0 ? '#ff2d6e' : 'transparent'}
-                    strokeWidth={0.5}
-                  />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Company query heatmap */}
-        <div>
-          <p className="font-mono text-xs text-cyber-muted mb-4 uppercase tracking-wider">
-            {company} — Query Visibility
-          </p>
-          <div className="space-y-2">
-            {visibilityRow.map((r, i) => (
-              <div key={i} className="flex items-center gap-3">
-                <div
-                  className={`flex-shrink-0 w-2 h-2 rounded-full ${
-                    r.visible ? 'bg-cyber-green shadow-neon-green' : 'bg-cyber-red'
-                  }`}
-                />
-                <span className="font-mono text-xs text-cyber-muted flex-1 truncate" title={r.short}>
-                  {r.short}
-                </span>
-                {r.visible ? (
-                  <span className="font-mono text-xs text-cyber-cyan ml-auto">
-                    #{r.rank ?? '—'} · {r.score}/100
-                  </span>
-                ) : (
-                  <span className="font-mono text-xs text-cyber-red ml-auto">NOT LISTED</span>
-                )}
-              </div>
-            ))}
+    <div className="cyber-card p-6 flex flex-col justify-between h-full">
+      <div>
+        <div className="flex items-center justify-between mb-5">
+          <div>
+            <h2 className="text-lg font-medium text-zinc-950">Top Competitors</h2>
+            <p className="text-xs text-zinc-500 mt-0.5">Appearances across {results.length} queries</p>
           </div>
         </div>
+
+        <div className="divide-y divide-zinc-100">
+          {rivals.map((rival, idx) => (
+            <div key={rival.name} className="py-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  className={`flex h-9 w-9 items-center justify-center rounded-lg text-xs font-semibold shrink-0 ${
+                    badgeTints[idx % badgeTints.length]
+                  }`}
+                >
+                  {rival.initial}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-zinc-950 truncate">{rival.name}</p>
+                  <p className="text-xs text-zinc-500">Avg rank #{rival.avgRank}</p>
+                </div>
+              </div>
+
+              <div className="text-right shrink-0">
+                <p className="text-sm font-semibold text-zinc-950 tabular-nums">
+                  {rival.appearances} {rival.appearances === 1 ? 'query' : 'queries'}
+                </p>
+                {rival.rank1 > 0 ? (
+                  <span className="inline-block text-[11px] font-medium text-red-600">
+                    {rival.rank1}× #1 spot
+                  </span>
+                ) : (
+                  <span className="inline-block text-[11px] text-zinc-400">No #1 spots</span>
+                )}
+              </div>
+            </div>
+          ))}
+
+          {rivals.length === 0 && (
+            <p className="py-8 text-center text-xs text-zinc-500">No competitors detected.</p>
+          )}
+        </div>
       </div>
-    </motion.div>
+    </div>
   )
 }
