@@ -1,0 +1,32 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Environments & secrets
+.env
+.env.*
+venv/
+env/
+ENV/
+
+# Generated audit reports & local outputs
+sov_report_*.json
+sov_report_*.html
+results/
+
+# System and IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node dependencies & builds
+node_modules/
+dist/
+
+# Antigravity artifacts metadata
+*.metadata.json
