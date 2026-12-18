@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: aeo-sov-tracker-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python backend/api.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOSTED_MODE
+        value: "true"
+      - key: ALLOWED_ORIGINS
+        value: "https://rsaluja02.github.io"

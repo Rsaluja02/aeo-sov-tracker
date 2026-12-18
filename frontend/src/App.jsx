@@ -7,7 +7,7 @@ import QueryExplorer from './components/QueryExplorer'
 import AuditModal from './components/AuditModal'
 import SettingsDrawer from './components/SettingsDrawer'
 import LandingPage from './components/LandingPage'
-import { getConfig, getLatest, getSample } from './api'
+import { getConfig, getLatest, getSample, isHostedBackendConfigured, wakeUpBackend } from './api'
 import { DEMO_CONFIG, DEMO_AUDIT_DATA } from './demoData'
 import { RefreshCw, WifiOff } from 'lucide-react'
 
@@ -97,7 +97,14 @@ export default function App() {
     }
   }, [])
 
-  useEffect(() => { loadData() }, [loadData])
+  useEffect(() => {
+    loadData()
+    if (isHostedBackendConfigured()) {
+      wakeUpBackend()
+        .then(() => setBackendOnline(true))
+        .catch(() => {})
+    }
+  }, [loadData])
 
   const handleAuditComplete = (result) => {
     setData(result)

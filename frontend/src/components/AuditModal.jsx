@@ -39,6 +39,7 @@ export default function AuditModal({ open, onClose, config, onComplete }) {
         engine,
         api_key: apiKey,
         company: config?.company_name,
+        config,
       })
       setLog(prev => [...prev, msgs[msgs.length - 1], '✓ AUDIT COMPLETE'])
       setStatus('done')

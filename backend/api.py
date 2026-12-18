@@ -19,23 +19,41 @@ import os
 import sys
 import glob
 import subprocess
-import threading
+import tempfile
 from datetime import datetime
 from http.server import HTTPServer, BaseHTTPRequestHandler
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse
 
 # ── Config ──────────────────────────────────────────────────────────────────
 BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_DIR = os.path.dirname(BACKEND_DIR)
 CONFIG_PATH = os.path.join(REPO_DIR, "config.json")
-PORT = 8000
+PORT = int(os.environ.get("PORT", 8000))
+HOSTED_MODE = bool(os.environ.get("RENDER") or os.environ.get("HOSTED_MODE"))
+MAX_BODY_BYTES = 65536
+ALLOWED_ENGINES = {"gemini", "openai", "perplexity"}
 
-# ── CORS Headers ─────────────────────────────────────────────────────────────
-CORS_HEADERS = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+DEFAULT_ORIGINS = {
+    "https://rsaluja02.github.io",
+    "http://localhost:5173",
+    "http://localhost:5175",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:5175",
+}
+_extra_origins = {
+    o.strip().rstrip("/")
+    for o in os.environ.get("ALLOWED_ORIGINS", "").split(",")
+    if o.strip()
+}
+ALLOWED_ORIGINS = DEFAULT_ORIGINS | _extra_origins
+
+SECURITY_HEADERS = {
     "Content-Type": "application/json",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cache-Control": "no-store",
+    "Vary": "Origin",
 }
 
 # ── Sample data for demo/no-API-key mode ─────────────────────────────────────
@@ -142,14 +160,22 @@ SAMPLE_DATA = {
 
 class APIHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
-        # Suppress noisy logs; print clean summary
+        # Suppress noisy logs; print clean summary without sensitive data
         print(f"  [{self.command}] {self.path} -> {args[1]}")
+
+    def _send_cors_headers(self):
+        origin = (self.headers.get("Origin") or "").rstrip("/")
+        if origin in ALLOWED_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        for k, v in SECURITY_HEADERS.items():
+            self.send_header(k, v)
 
     def send_json(self, data, status=200):
         body = json.dumps(data, indent=2).encode("utf-8")
         self.send_response(status)
-        for k, v in CORS_HEADERS.items():
-            self.send_header(k, v)
+        self._send_cors_headers()
         self.send_header("Content-Length", len(body))
         self.end_headers()
         self.wfile.write(body)
@@ -159,15 +185,16 @@ class APIHandler(BaseHTTPRequestHandler):
 
     def do_OPTIONS(self):
         self.send_response(204)
-        for k, v in CORS_HEADERS.items():
-            self.send_header(k, v)
+        self._send_cors_headers()
         self.end_headers()
 
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/")
 
-        if path == "/api/config":
+        if path == "/api/health":
+            self.send_json({"status": "ok", "hosted": HOSTED_MODE})
+        elif path == "/api/config":
             self._get_config()
         elif path == "/api/audit/history":
             self._get_history()
@@ -181,12 +208,21 @@ class APIHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/")
-        length = int(self.headers.get("Content-Length", 0))
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            return self.send_error_json("Invalid Content-Length", 400)
+        if length < 0 or length > MAX_BODY_BYTES:
+            return self.send_error_json("Payload too large", 413)
+
         body = self.rfile.read(length) if length else b"{}"
         try:
             payload = json.loads(body) if body else {}
         except json.JSONDecodeError:
             return self.send_error_json("Invalid JSON")
+
+        if not isinstance(payload, dict):
+            return self.send_error_json("JSON body must be an object", 400)
 
         if path == "/api/config":
             self._post_config(payload)
@@ -206,14 +242,18 @@ class APIHandler(BaseHTTPRequestHandler):
             self.send_error_json("config.json not found", 404)
 
     def _post_config(self, payload):
+        if HOSTED_MODE:
+            return self.send_json({"ok": True, "stateless": True, "message": "Config kept in browser session"})
         try:
             with open(CONFIG_PATH, "w", encoding="utf-8") as f:
                 json.dump(payload, f, indent=4)
             self.send_json({"ok": True, "message": "config.json updated"})
-        except Exception as e:
-            self.send_error_json(str(e), 500)
+        except Exception:
+            self.send_error_json("Failed to save config", 500)
 
     def _get_history(self):
+        if HOSTED_MODE:
+            return self.send_json({"reports": []})
         reports = sorted(
             glob.glob(os.path.join(REPO_DIR, "sov_report_*.json")),
             reverse=True,
@@ -233,73 +273,127 @@ class APIHandler(BaseHTTPRequestHandler):
         self.send_json({"reports": history})
 
     def _get_latest(self):
+        if HOSTED_MODE:
+            return self.send_json(SAMPLE_DATA)
         reports = sorted(
             glob.glob(os.path.join(REPO_DIR, "sov_report_*.json")),
             reverse=True,
         )
         if not reports:
-            # Return sample data if no reports exist
             return self.send_json(SAMPLE_DATA)
         try:
             with open(reports[0], "r", encoding="utf-8") as f:
                 data = json.load(f)
             self.send_json(data)
-        except Exception as e:
-            self.send_error_json(str(e), 500)
+        except Exception:
+            self.send_error_json("Failed to load latest report", 500)
 
     def _run_audit(self, payload):
-        engine = payload.get("engine", "gemini")
-        api_key = payload.get("api_key", "")
-        company = payload.get("company", "")
+        engine = str(payload.get("engine", "gemini")).strip().lower()
+        if engine not in ALLOWED_ENGINES:
+            return self.send_error_json("Unsupported engine. Choose gemini, openai, or perplexity.", 400)
 
-        # Build command
-        cmd = [sys.executable, os.path.join(REPO_DIR, "sov_tracker.py"), "--engine", engine]
-        if company:
-            cmd += ["--company", company]
+        api_key = str(payload.get("api_key", "")).strip()
+        if not api_key or len(api_key) < 10 or len(api_key) > 256 or any(c.isspace() for c in api_key):
+            return self.send_error_json("A valid API key is required.", 400)
+
+        # Build sanitized stateless config for this request
+        base_config = {}
+        if os.path.exists(CONFIG_PATH):
+            try:
+                with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+                    base_config = json.load(f)
+            except Exception:
+                base_config = {}
+
+        incoming_cfg = payload.get("config") if isinstance(payload.get("config"), dict) else {}
+        company = str(incoming_cfg.get("company_name") or payload.get("company") or base_config.get("company_name") or "").strip()[:100]
+        if not company:
+            return self.send_error_json("Company name is required.", 400)
+
+        raw_queries = incoming_cfg.get("queries") if isinstance(incoming_cfg.get("queries"), list) else base_config.get("queries", [])
+        queries = [str(q).strip()[:300] for q in raw_queries if str(q).strip()][:5]
+        if not queries:
+            return self.send_error_json("At least 1 buyer-intent query is required.", 400)
+
+        raw_aliases = incoming_cfg.get("aliases") if isinstance(incoming_cfg.get("aliases"), list) else base_config.get("aliases", [])
+        raw_competitors = incoming_cfg.get("competitors") if isinstance(incoming_cfg.get("competitors"), list) else base_config.get("competitors", [])
+
+        run_config = {
+            **base_config,
+            "company_name": company,
+            "domain": str(incoming_cfg.get("domain") or base_config.get("domain") or "").strip()[:120],
+            "industry": str(incoming_cfg.get("industry") or base_config.get("industry") or "").strip()[:120],
+            "default_engine": engine,
+            "aliases": [str(a).strip()[:80] for a in raw_aliases if str(a).strip()][:10],
+            "competitors": [str(c).strip()[:80] for c in raw_competitors if str(c).strip()][:10],
+            "queries": queries,
+        }
 
         env = os.environ.copy()
-        if api_key:
-            key_map = {
-                "gemini": "GEMINI_API_KEY",
-                "openai": "OPENAI_API_KEY",
-                "perplexity": "PERPLEXITY_API_KEY",
-            }
-            env_var = key_map.get(engine, "GEMINI_API_KEY")
-            env[env_var] = api_key
+        # Strip any pre-existing server API keys so visitor runs strictly with their own key
+        for k in ("GEMINI_API_KEY", "OPENAI_API_KEY", "PERPLEXITY_API_KEY"):
+            env.pop(k, None)
+        key_map = {
+            "gemini": "GEMINI_API_KEY",
+            "openai": "OPENAI_API_KEY",
+            "perplexity": "PERPLEXITY_API_KEY",
+        }
+        env[key_map[engine]] = api_key
 
-        try:
-            result = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                env=env,
-                cwd=REPO_DIR,
-                timeout=120,
-                encoding="utf-8",
-            )
-        except subprocess.TimeoutExpired:
-            return self.send_error_json("Audit timed out (120s)", 504)
-        except Exception as e:
-            return self.send_error_json(str(e), 500)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_cfg_path = os.path.join(tmpdir, "config.json")
+            with open(tmp_cfg_path, "w", encoding="utf-8") as f:
+                json.dump(run_config, f)
 
-        if result.returncode != 0:
-            return self.send_error_json(
-                result.stderr or "Audit failed", 500
-            )
+            cmd = [
+                sys.executable,
+                os.path.join(REPO_DIR, "sov_tracker.py"),
+                "--config", tmp_cfg_path,
+                "--engine", engine,
+                "--company", company,
+            ]
 
-        # Return the latest report after successful run
-        self._get_latest()
+            try:
+                result = subprocess.run(
+                    cmd,
+                    capture_output=True,
+                    text=True,
+                    env=env,
+                    cwd=tmpdir,
+                    timeout=120,
+                    encoding="utf-8",
+                )
+            except subprocess.TimeoutExpired:
+                return self.send_error_json("Audit timed out (120s). Please try again.", 504)
+            except Exception:
+                return self.send_error_json("Audit execution failed.", 500)
+
+            if result.returncode != 0:
+                safe_err = (result.stderr or result.stdout or "Audit failed").replace(api_key, "[REDACTED]")
+                last_line = safe_err.strip().splitlines()[-1] if safe_err.strip() else "Audit failed"
+                return self.send_error_json(last_line[:240], 500)
+
+            reports = sorted(glob.glob(os.path.join(tmpdir, "sov_report_*.json")), reverse=True)
+            if not reports:
+                return self.send_error_json("Audit completed but no report was generated.", 500)
+
+            try:
+                with open(reports[0], "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                return self.send_json(data)
+            except Exception:
+                return self.send_error_json("Failed to parse generated report.", 500)
 
 
 # ── Entry Point ───────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    server = HTTPServer(("localhost", PORT), APIHandler)
-    print(f"\n  [ON] AEO SOV Tracker API")
-    print(f"  Running at http://localhost:{PORT}")
-    print(f"  Serving from: {REPO_DIR}")
-    print(f"  Press Ctrl+C to stop\n")
+    host = "0.0.0.0" if HOSTED_MODE or os.environ.get("PORT") else "localhost"
+    server = HTTPServer((host, PORT), APIHandler)
+    print(f"\n  [ON] AEO SOV Tracker API (hosted={HOSTED_MODE})")
+    print(f"  Running at http://{host}:{PORT}")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\n  🔴 Server stopped")
+        print("\n  Server stopped")

@@ -78,8 +78,8 @@ export default function LandingPage({
   const handleSave = async (thenRun = false) => {
     setSaving(true)
     setError('')
+    const payload = buildPayload()
     try {
-      const payload = buildPayload()
       await saveConfig(payload)
       onSaved?.(payload)
       setSaved(true)
@@ -88,7 +88,13 @@ export default function LandingPage({
         onRunAudit?.()
       }
     } catch (e) {
-      setError(e.response?.data?.error || 'Could not save config (is backend running?)')
+      // Allow stateless in-browser config updates so visitors can still run audits
+      onSaved?.(payload)
+      if (thenRun) {
+        onRunAudit?.()
+      } else {
+        setError(e.response?.data?.error || 'Saved in browser session (backend offline or waking up).')
+      }
     } finally {
       setSaving(false)
     }
