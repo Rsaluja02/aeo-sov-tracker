@@ -74,6 +74,13 @@ def query_gemini(prompt, api_key, model="gemini-2.5-flash"):
     except Exception as e:
         return None, str(e)
 
+    if res.status_code == 404 and model != "gemini-2.5-flash":
+        fallback_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+        try:
+            res = requests.post(fallback_url, json=data, timeout=30)
+        except Exception as e:
+            return None, str(e)
+
     if res.status_code != 200:
         return None, f"HTTP {res.status_code}: {res.text[:200]}"
 

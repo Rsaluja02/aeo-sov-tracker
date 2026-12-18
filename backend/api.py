@@ -381,6 +381,10 @@ class APIHandler(BaseHTTPRequestHandler):
             try:
                 with open(reports[0], "r", encoding="utf-8") as f:
                     data = json.load(f)
+                results_list = data.get("results") or []
+                if results_list and all(r.get("error") for r in results_list):
+                    first_err = str(results_list[0].get("error", "API request failed")).replace(api_key, "[REDACTED]")
+                    return self.send_error_json(first_err[:240], 400)
                 return self.send_json(data)
             except Exception:
                 return self.send_error_json("Failed to parse generated report.", 500)

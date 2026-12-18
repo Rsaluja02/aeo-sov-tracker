@@ -24,7 +24,7 @@
     ],
     "ai_engines": {
         "gemini": {
-            "model": "gemini-3.7-flash",
+            "model": "gemini-2.5-flash",
             "env_var": "GEMINI_API_KEY"
         },
         "openai": {
