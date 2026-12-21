@@ -16,27 +16,39 @@ import {
   saveAuditToStorage,
   clearSavedState,
 } from './storage'
-import { RefreshCw, WifiOff } from 'lucide-react'
+import { RefreshCw, WifiOff, Download } from 'lucide-react'
 
-function StatusBar({ data }) {
+function StatusBar({ data, onExportPdf }) {
   if (!data) return null
   const ts = data.meta?.timestamp
     ? new Date(data.meta.timestamp).toLocaleString()
     : null
   return (
-    <div className="flex items-center gap-3 font-mono text-xs text-cyber-muted">
-      <span className="w-1.5 h-1.5 rounded-full bg-cyber-green shadow-neon-green" />
-      <span>
-        LAST SCAN: <span className="text-cyber-text">{ts || 'demo data'}</span>
-      </span>
-      <span className="text-cyber-faint">//</span>
-      <span>
-        QUERIES: <span className="text-cyber-cyan">{data.meta?.total_queries || 0}</span>
-      </span>
-      <span className="text-cyber-faint">//</span>
-      <span>
-        SOURCE: <span className="text-cyber-cyan uppercase">{data.meta?.engine || '—'}</span>
-      </span>
+    <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-cyber-muted">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="w-1.5 h-1.5 rounded-full bg-cyber-green shadow-neon-green" />
+        <span>
+          LAST SCAN: <span className="text-cyber-text">{ts || 'demo data'}</span>
+        </span>
+        <span className="text-cyber-faint">//</span>
+        <span>
+          QUERIES: <span className="text-cyber-cyan">{data.meta?.total_queries || 0}</span>
+        </span>
+        <span className="text-cyber-faint">//</span>
+        <span>
+          SOURCE: <span className="text-cyber-cyan uppercase">{data.meta?.engine || '—'}</span>
+        </span>
+      </div>
+      {onExportPdf && (
+        <button
+          type="button"
+          onClick={onExportPdf}
+          className="print:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-cyber-border bg-white text-cyber-text hover:border-cyber-cyan hover:text-cyber-cyan transition-colors font-sans font-medium"
+        >
+          <Download className="w-3.5 h-3.5" />
+          Save PDF Report
+        </button>
+      )}
     </div>
   )
 }
@@ -185,7 +197,7 @@ export default function App() {
           />
         ) : data ? (
           <div className="space-y-6">
-            <StatusBar data={data} />
+            <StatusBar data={data} onExportPdf={() => window.print()} />
 
             {/* Row 1: Hero Overview (6) + Visibility Rate (3) + Avg Position (3) */}
             <MetricCards
@@ -208,6 +220,10 @@ export default function App() {
                 <QueryExplorer
                   results={data.results}
                   searchQuery={searchQuery}
+                  company={config?.company_name || data.meta?.company}
+                  aliases={config?.aliases}
+                  domain={config?.domain}
+                  competitors={config?.competitors}
                 />
               </div>
               <div className="xl:col-span-4">

@@ -32,10 +32,55 @@ function ScorePill({ score }) {
   return <span className={`font-mono text-sm font-bold ${color}`}>{score}</span>
 }
 
-function EvidencePanel({ result }) {
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function HighlightedAnswer({ text, brandTerms = [], competitorTerms = [] }) {
+  const cleanBrand = [...new Set(brandTerms.map(t => (t || '').trim()).filter(Boolean))]
+  const cleanComps = [...new Set(competitorTerms.map(t => (t || '').trim()).filter(Boolean))]
+
+  const allTerms = [
+    ...cleanBrand.map(t => ({ term: t, type: 'brand' })),
+    ...cleanComps.map(t => ({ term: t, type: 'competitor' })),
+  ].sort((a, b) => b.term.length - a.term.length)
+
+  if (!allTerms.length) return <>{text}</>
+
+  const brandSet = new Set(cleanBrand.map(t => t.toLowerCase()))
+  const compSet = new Set(cleanComps.map(t => t.toLowerCase()))
+  const pattern = new RegExp(`(${allTerms.map(x => escapeRegex(x.term)).join('|')})`, 'gi')
+  const parts = String(text).split(pattern)
+
+  return (
+    <>
+      {parts.map((part, idx) => {
+        const lower = part.toLowerCase()
+        if (brandSet.has(lower)) {
+          return (
+            <mark key={idx} className="bg-emerald-500/20 text-emerald-800 font-semibold px-1 rounded">
+              {part}
+            </mark>
+          )
+        }
+        if (compSet.has(lower)) {
+          return (
+            <mark key={idx} className="bg-rose-500/20 text-rose-800 font-semibold px-1 rounded">
+              {part}
+            </mark>
+          )
+        }
+        return <span key={idx}>{part}</span>
+      })}
+    </>
+  )
+}
+
+function EvidencePanel({ result, brandTerms = [], competitorTerms = [] }) {
   if (!result) return null
   const comps = result.competitors_visible || []
   const ranks = result.competitor_ranks || {}
+  const allComps = [...new Set([...competitorTerms, ...comps])]
 
   return (
     <div className="border-t border-cyber-border bg-cyber-panel/50 px-6 py-5 space-y-4">
@@ -58,12 +103,26 @@ function EvidencePanel({ result }) {
       )}
 
       <div>
-        <p className="font-mono text-xs font-semibold text-cyber-muted uppercase tracking-wider mb-2">
-          Full AI Answer (Verification)
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <p className="font-mono text-xs font-semibold text-cyber-muted uppercase tracking-wider">
+            Full AI Answer (Verification)
+          </p>
+          <div className="flex items-center gap-3 font-mono text-xs text-cyber-muted">
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded bg-emerald-500/30 border border-emerald-600/40" /> Brand / Alias / Link
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="w-2.5 h-2.5 rounded bg-rose-500/30 border border-rose-600/40" /> Competitor
+            </span>
+          </div>
+        </div>
         {result.raw_response ? (
           <div className="max-h-64 overflow-y-auto rounded-lg border border-cyber-border bg-cyber-bg p-4 text-xs text-cyber-text whitespace-pre-wrap leading-relaxed font-sans">
-            {result.raw_response}
+            <HighlightedAnswer
+              text={result.raw_response}
+              brandTerms={brandTerms}
+              competitorTerms={allComps}
+            />
           </div>
         ) : result.error ? (
           <div className="rounded-lg border border-cyber-red/40 bg-cyber-red/10 p-3 text-xs text-cyber-red font-mono">
@@ -130,7 +189,18 @@ function EvidencePanel({ result }) {
   )
 }
 
-export default function QueryExplorer({ results = [], searchQuery = '' }) {
+export default function QueryExplorer({
+  results = [],
+  searchQuery = '',
+  company = '',
+  aliases = [],
+  domain = '',
+  competitors = [],
+}) {
+  const brandTerms = useMemo(
+    () => [company, ...(aliases || []), domain].filter(Boolean),
+    [company, aliases, domain]
+  )
   const [filter, setFilter] = useState('ALL')
   const [size, setSize] = useState('md')
   const [selectedQuery, setSelectedQuery] = useState(null)
@@ -317,7 +387,13 @@ export default function QueryExplorer({ results = [], searchQuery = '' }) {
         </TableBody>
       </Table>
 
-      {inspectedResult && <EvidencePanel result={inspectedResult} />}
+      {inspectedResult && (
+        <EvidencePanel
+          result={inspectedResult}
+          brandTerms={brandTerms}
+          competitorTerms={competitors}
+        />
+      )}
     </motion.div>
   )
 }

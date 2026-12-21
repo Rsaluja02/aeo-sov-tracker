@@ -68,16 +68,19 @@ def query_gemini(prompt, api_key, model="gemini-3.5-flash-lite"):
     if not requests:
         return None, "requests library is required (pip install requests)"
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
-    data = {"contents": [{"parts": [{"text": prompt}]}]}
+    data = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"maxOutputTokens": 2048},
+    }
     try:
-        res = requests.post(url, json=data, timeout=30)
+        res = requests.post(url, json=data, timeout=45)
     except Exception as e:
         return None, str(e)
 
     if res.status_code == 404 and model != "gemini-3.5-flash-lite":
         fallback_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={api_key}"
         try:
-            res = requests.post(fallback_url, json=data, timeout=30)
+            res = requests.post(fallback_url, json=data, timeout=45)
         except Exception as e:
             return None, str(e)
 
@@ -85,7 +88,11 @@ def query_gemini(prompt, api_key, model="gemini-3.5-flash-lite"):
         return None, f"HTTP {res.status_code}: {res.text[:200]}"
 
     try:
-        return res.json().get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", ""), None
+        parts = res.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+        text_parts = [p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text") and not p.get("thought")]
+        if not text_parts:
+            text_parts = [p.get("text", "") for p in parts if isinstance(p, dict) and p.get("text")]
+        return "".join(text_parts), None
     except Exception as e:
         return None, f"Parsing error: {e}"
 
