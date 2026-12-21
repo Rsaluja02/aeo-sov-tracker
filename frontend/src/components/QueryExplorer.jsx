@@ -48,9 +48,23 @@ function EvidencePanel({ result }) {
 
       {result.mention_snippet && (
         <div className="border-l-2 border-cyber-cyan pl-4 py-1 bg-cyber-surface rounded-r-lg">
+          <p className="font-mono text-xs font-semibold text-cyber-muted uppercase tracking-wider mb-1">
+            Matched Excerpt
+          </p>
           <p className="text-sm text-cyber-text italic leading-relaxed">
             &ldquo;{result.mention_snippet}&rdquo;
           </p>
+        </div>
+      )}
+
+      {result.raw_response && (
+        <div>
+          <p className="font-mono text-xs font-semibold text-cyber-muted uppercase tracking-wider mb-2">
+            Full AI Answer (Verification)
+          </p>
+          <div className="max-h-64 overflow-y-auto rounded-lg border border-cyber-border bg-cyber-bg p-4 text-xs text-cyber-text whitespace-pre-wrap leading-relaxed font-sans">
+            {result.raw_response}
+          </div>
         </div>
       )}
 

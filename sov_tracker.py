@@ -383,6 +383,7 @@ def analyze_response(response_text, company_name, competitors, aliases=None, dom
         "citations": citation_info["citations"],
         "domain_cited": citation_info["brand_domain_cited"],
         "response_length": len(response_text),
+        "raw_response": response_text[:8000],
     }
 
 
