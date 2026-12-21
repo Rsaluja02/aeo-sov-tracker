@@ -1,12 +1,60 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Plus, Trash2, Save } from 'lucide-react'
 import { saveConfig } from '../api'
+
+function Field({ label, value, onChange, placeholder }) {
+  return (
+    <div>
+      <label className="font-mono text-xs tracking-widest uppercase text-cyber-muted mb-1.5 block">{label}</label>
+      <input
+        value={value || ''}
+        onChange={e => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full bg-cyber-bg border border-cyber-border px-3 py-2 font-mono text-xs text-cyber-text placeholder-cyber-muted focus:outline-none focus:border-cyber-cyan transition-colors"
+      />
+    </div>
+  )
+}
+
+function ListEditor({ label, items = [], onAdd, onUpdate, onRemove }) {
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-1.5">
+        <label className="font-mono text-xs tracking-widest uppercase text-cyber-muted">{label}</label>
+        <button type="button" onClick={onAdd} className="text-cyber-cyan hover:opacity-70">
+          <Plus className="w-3.5 h-3.5" />
+        </button>
+      </div>
+      <div className="space-y-1.5">
+        {items.map((v, i) => (
+          <div key={i} className="flex gap-2">
+            <input
+              value={v}
+              onChange={e => onUpdate(i, e.target.value)}
+              className="flex-1 bg-cyber-bg border border-cyber-border px-3 py-1.5 font-mono text-xs text-cyber-text focus:outline-none focus:border-cyber-cyan transition-colors"
+            />
+            <button type="button" onClick={() => onRemove(i)} className="text-cyber-muted hover:text-cyber-red transition-colors">
+              <Trash2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ))}
+        {items.length === 0 && (
+          <p className="font-mono text-xs text-cyber-muted italic">None — click + to add</p>
+        )}
+      </div>
+    </div>
+  )
+}
 
 export default function SettingsDrawer({ open, onClose, config: initial, onSaved }) {
   const [cfg, setCfg] = useState(initial || {})
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+
+  useEffect(() => {
+    if (initial) setCfg(initial)
+  }, [initial])
 
   const update = (key, value) => setCfg(prev => ({ ...prev, [key]: value }))
 
@@ -18,55 +66,15 @@ export default function SettingsDrawer({ open, onClose, config: initial, onSaved
     setSaving(true)
     try {
       await saveConfig(cfg)
+    } catch {
+      // Allow stateless in-browser config updates when backend is offline/hosted
+    } finally {
+      onSaved?.(cfg)
       setSaved(true)
       setTimeout(() => setSaved(false), 2000)
-      onSaved?.(cfg)
-    } catch (e) {
-      console.error(e)
-    } finally {
       setSaving(false)
     }
   }
-
-  const Field = ({ label, value, onChange, placeholder }) => (
-    <div>
-      <label className="font-mono text-xs tracking-widest uppercase text-cyber-muted mb-1.5 block">{label}</label>
-      <input
-        value={value || ''}
-        onChange={e => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="w-full bg-cyber-bg border border-cyber-border px-3 py-2 font-mono text-xs text-cyber-text placeholder-cyber-muted focus:outline-none focus:border-cyber-cyan transition-colors"
-      />
-    </div>
-  )
-
-  const ListEditor = ({ label, fieldKey }) => (
-    <div>
-      <div className="flex items-center justify-between mb-1.5">
-        <label className="font-mono text-xs tracking-widest uppercase text-cyber-muted">{label}</label>
-        <button onClick={() => addItem(fieldKey)} className="text-cyber-cyan hover:opacity-70">
-          <Plus className="w-3.5 h-3.5" />
-        </button>
-      </div>
-      <div className="space-y-1.5">
-        {(cfg[fieldKey] || []).map((v, i) => (
-          <div key={i} className="flex gap-2">
-            <input
-              value={v}
-              onChange={e => updateItem(fieldKey, i, e.target.value)}
-              className="flex-1 bg-cyber-bg border border-cyber-border px-3 py-1.5 font-mono text-xs text-cyber-text focus:outline-none focus:border-cyber-cyan transition-colors"
-            />
-            <button onClick={() => removeItem(fieldKey, i)} className="text-cyber-muted hover:text-cyber-red transition-colors">
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ))}
-        {(cfg[fieldKey] || []).length === 0 && (
-          <p className="font-mono text-xs text-cyber-muted italic">None — click + to add</p>
-        )}
-      </div>
-    </div>
-  )
 
   return (
     <AnimatePresence>
@@ -119,9 +127,27 @@ export default function SettingsDrawer({ open, onClose, config: initial, onSaved
                 </div>
               </div>
 
-              <ListEditor label="Aliases" fieldKey="aliases" />
-              <ListEditor label="Competitors" fieldKey="competitors" />
-              <ListEditor label="Queries" fieldKey="queries" />
+              <ListEditor
+                label="Aliases"
+                items={cfg.aliases || []}
+                onAdd={() => addItem('aliases')}
+                onUpdate={(i, val) => updateItem('aliases', i, val)}
+                onRemove={(i) => removeItem('aliases', i)}
+              />
+              <ListEditor
+                label="Competitors"
+                items={cfg.competitors || []}
+                onAdd={() => addItem('competitors')}
+                onUpdate={(i, val) => updateItem('competitors', i, val)}
+                onRemove={(i) => removeItem('competitors', i)}
+              />
+              <ListEditor
+                label="Queries"
+                items={cfg.queries || []}
+                onAdd={() => addItem('queries')}
+                onUpdate={(i, val) => updateItem('queries', i, val)}
+                onRemove={(i) => removeItem('queries', i)}
+              />
             </div>
 
             {/* Footer */}
