@@ -63,7 +63,7 @@ def load_config(config_path="config.json"):
 # AI ENGINE ADAPTERS
 # ──────────────────────────────────────────────
 
-def query_gemini(prompt, api_key, model="gemini-2.5-flash"):
+def query_gemini(prompt, api_key, model="gemini-3.5-flash-lite"):
     """Query Google Gemini API."""
     if not requests:
         return None, "requests library is required (pip install requests)"
@@ -74,8 +74,8 @@ def query_gemini(prompt, api_key, model="gemini-2.5-flash"):
     except Exception as e:
         return None, str(e)
 
-    if res.status_code == 404 and model != "gemini-2.5-flash":
-        fallback_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+    if res.status_code == 404 and model != "gemini-3.5-flash-lite":
+        fallback_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key={api_key}"
         try:
             res = requests.post(fallback_url, json=data, timeout=30)
         except Exception as e:
