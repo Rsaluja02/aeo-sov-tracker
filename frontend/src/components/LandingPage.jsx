@@ -206,13 +206,13 @@ export default function LandingPage({
             <span className="font-mono text-xs tracking-widest uppercase text-cyber-muted mb-1.5 block">
               Default AI Engine
             </span>
-            <div className="flex gap-2">
-              {['gemini', 'openai', 'perplexity'].map((eng) => (
+            <div className="flex flex-wrap gap-2">
+              {['gemini', 'openai', 'perplexity', 'groq', 'claude'].map((eng) => (
                 <button
                   key={eng}
                   type="button"
                   onClick={() => update('default_engine', eng)}
-                  className={`flex-1 font-mono text-xs py-2 rounded-lg tracking-wider uppercase transition-all whitespace-nowrap ${
+                  className={`flex-1 min-w-[92px] font-mono text-xs py-2 px-2 rounded-lg tracking-wider uppercase transition-all whitespace-nowrap ${
                     cfg.default_engine === eng
                       ? 'bg-cyber-cyan text-white font-semibold'
                       : 'border border-cyber-border bg-cyber-bg text-cyber-muted hover:border-cyber-cyan hover:text-cyber-cyan'

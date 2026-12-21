@@ -16,7 +16,7 @@ export function sanitizeConfig(raw) {
     company_name: String(raw.company_name || '').slice(0, 100),
     domain: String(raw.domain || '').slice(0, 120),
     industry: String(raw.industry || '').slice(0, 120),
-    default_engine: ['gemini', 'openai', 'perplexity'].includes(engine) ? engine : 'gemini',
+    default_engine: ['gemini', 'openai', 'perplexity', 'groq', 'claude'].includes(engine) ? engine : 'gemini',
     aliases: toStringList(raw.aliases, 10, 80),
     competitors: toStringList(raw.competitors, 10, 80),
     queries: toStringList(raw.queries, 5, 300),

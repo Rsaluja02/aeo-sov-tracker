@@ -137,10 +137,69 @@ def query_perplexity(prompt, api_key, model="sonar-pro"):
         return None, f"Parsing error: {e}"
 
 
+def query_groq(prompt, api_key, model="llama-3.3-70b-versatile"):
+    """Query Groq API (Llama 3.3 70B)."""
+    if not requests:
+        return None, "requests library is required (pip install requests)"
+    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+    data = {"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 2048}
+    try:
+        res = requests.post("https://api.groq.com/openai/v1/chat/completions", headers=headers, json=data, timeout=30)
+    except Exception as e:
+        return None, str(e)
+
+    if res.status_code != 200:
+        return None, f"HTTP {res.status_code}: {res.text[:200]}"
+
+    try:
+        return res.json()["choices"][0]["message"]["content"], None
+    except Exception as e:
+        return None, f"Parsing error: {e}"
+
+
+def query_claude(prompt, api_key, model="claude-sonnet-5-5"):
+    """Query Anthropic Claude Messages API."""
+    if not requests:
+        return None, "requests library is required (pip install requests)"
+    headers = {
+        "x-api-key": api_key,
+        "anthropic-version": "2023-06-01",
+        "Content-Type": "application/json",
+    }
+    data = {
+        "model": model,
+        "max_tokens": 2048,
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    try:
+        res = requests.post("https://api.anthropic.com/v1/messages", headers=headers, json=data, timeout=45)
+    except Exception as e:
+        return None, str(e)
+
+    if res.status_code == 404 and model != "claude-haiku-5-5":
+        data["model"] = "claude-haiku-5-5"
+        try:
+            res = requests.post("https://api.anthropic.com/v1/messages", headers=headers, json=data, timeout=45)
+        except Exception as e:
+            return None, str(e)
+
+    if res.status_code != 200:
+        return None, f"HTTP {res.status_code}: {res.text[:200]}"
+
+    try:
+        blocks = res.json().get("content", [])
+        text = "".join(b.get("text", "") for b in blocks if isinstance(b, dict) and b.get("type") == "text")
+        return text, None
+    except Exception as e:
+        return None, f"Parsing error: {e}"
+
+
 ENGINE_MAP = {
     "gemini": query_gemini,
     "openai": query_openai,
     "perplexity": query_perplexity,
+    "groq": query_groq,
+    "claude": query_claude,
 }
 
 

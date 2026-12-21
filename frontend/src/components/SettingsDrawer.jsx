@@ -110,12 +110,12 @@ export default function SettingsDrawer({ open, onClose, config: initial, onSaved
 
               <div>
                 <label className="font-mono text-xs tracking-widest uppercase text-cyber-muted mb-1.5 block">Default Engine</label>
-                <div className="flex gap-2">
-                  {['gemini', 'openai', 'perplexity'].map(e => (
+                <div className="flex flex-wrap gap-2">
+                  {['gemini', 'openai', 'perplexity', 'groq', 'claude'].map(e => (
                     <button
                       key={e}
                       onClick={() => update('default_engine', e)}
-                      className={`flex-1 font-mono text-xs py-1.5 tracking-widest uppercase transition-all ${
+                      className={`flex-1 min-w-[84px] font-mono text-xs py-1.5 px-2 tracking-widest uppercase transition-all ${
                         cfg.default_engine === e
                           ? 'bg-cyber-cyan text-cyber-bg font-bold'
                           : 'border border-cyber-border text-cyber-muted hover:border-cyber-cyan hover:text-cyber-cyan'

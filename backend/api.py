@@ -31,7 +31,7 @@ CONFIG_PATH = os.path.join(REPO_DIR, "config.json")
 PORT = int(os.environ.get("PORT", 8000))
 HOSTED_MODE = bool(os.environ.get("RENDER") or os.environ.get("HOSTED_MODE"))
 MAX_BODY_BYTES = 65536
-ALLOWED_ENGINES = {"gemini", "openai", "perplexity"}
+ALLOWED_ENGINES = {"gemini", "openai", "perplexity", "groq", "claude"}
 
 DEFAULT_ORIGINS = {
     "https://rsaluja02.github.io",
@@ -291,7 +291,7 @@ class APIHandler(BaseHTTPRequestHandler):
     def _run_audit(self, payload):
         engine = str(payload.get("engine", "gemini")).strip().lower()
         if engine not in ALLOWED_ENGINES:
-            return self.send_error_json("Unsupported engine. Choose gemini, openai, or perplexity.", 400)
+            return self.send_error_json("Unsupported engine. Choose gemini, openai, perplexity, groq, or claude.", 400)
 
         api_key = str(payload.get("api_key", "")).strip()
         if not api_key or len(api_key) < 10 or len(api_key) > 256 or any(c.isspace() for c in api_key):
@@ -332,12 +332,14 @@ class APIHandler(BaseHTTPRequestHandler):
 
         env = os.environ.copy()
         # Strip any pre-existing server API keys so visitor runs strictly with their own key
-        for k in ("GEMINI_API_KEY", "OPENAI_API_KEY", "PERPLEXITY_API_KEY"):
+        for k in ("GEMINI_API_KEY", "OPENAI_API_KEY", "PERPLEXITY_API_KEY", "GROQ_API_KEY", "ANTHROPIC_API_KEY"):
             env.pop(k, None)
         key_map = {
             "gemini": "GEMINI_API_KEY",
             "openai": "OPENAI_API_KEY",
             "perplexity": "PERPLEXITY_API_KEY",
+            "groq": "GROQ_API_KEY",
+            "claude": "ANTHROPIC_API_KEY",
         }
         env[key_map[engine]] = api_key
 

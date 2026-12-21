@@ -10,7 +10,7 @@ export default function AuditModal({ open, onClose, config, onComplete }) {
   const [log, setLog] = useState([])
   const [errMsg, setErrMsg] = useState('')
 
-  const engines = Object.keys(config?.ai_engines || { gemini: {}, openai: {}, perplexity: {} })
+  const engines = ['gemini', 'openai', 'perplexity', 'groq', 'claude']
 
   const handleRun = async () => {
     if (!apiKey.trim()) {
@@ -98,12 +98,12 @@ export default function AuditModal({ open, onClose, config, onComplete }) {
                 <label className="font-mono text-xs tracking-widest uppercase text-cyber-muted mb-2 block">
                   Engine
                 </label>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {engines.map(e => (
                     <button
                       key={e}
                       onClick={() => setEngine(e)}
-                      className={`flex-1 font-mono text-xs py-2 rounded-lg tracking-wider uppercase transition-all ${
+                      className={`flex-1 min-w-[90px] font-mono text-xs py-2 px-2 rounded-lg tracking-wider uppercase transition-all ${
                         engine === e
                           ? 'bg-cyber-cyan text-white font-semibold'
                           : 'border border-cyber-border text-cyber-muted hover:border-cyber-cyan hover:text-cyber-cyan'
@@ -124,7 +124,7 @@ export default function AuditModal({ open, onClose, config, onComplete }) {
                   type="password"
                   value={apiKey}
                   onChange={e => setApiKey(e.target.value)}
-                  placeholder={`${engine.toUpperCase()}_API_KEY`}
+                  placeholder={`${engine === 'claude' ? 'ANTHROPIC' : engine.toUpperCase()}_API_KEY`}
                   autoComplete="off"
                   className="w-full rounded-lg bg-cyber-bg border border-cyber-border px-4 py-2.5 font-mono text-xs text-cyber-text placeholder-cyber-muted focus:outline-none focus:border-cyber-cyan transition-colors"
                 />

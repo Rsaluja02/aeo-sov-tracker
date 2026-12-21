@@ -34,6 +34,14 @@
         "perplexity": {
             "model": "sonar-pro",
             "env_var": "PERPLEXITY_API_KEY"
+        },
+        "groq": {
+            "model": "llama-3.3-70b-versatile",
+            "env_var": "GROQ_API_KEY"
+        },
+        "claude": {
+            "model": "claude-sonnet-5-5",
+            "env_var": "ANTHROPIC_API_KEY"
         }
     },
     "default_engine": "gemini"
