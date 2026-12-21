@@ -43,6 +43,8 @@ export const DEMO_AUDIT_DATA = {
       citations: [],
       domain_cited: false,
       response_length: 892,
+      raw_response:
+        'Top enterprise text-to-SQL platforms for Snowflake include:\n\n1. ThoughtSpot — Strong natural-language search and enterprise governance on Snowflake.\n2. Hex — Collaborative notebooks with AI-assisted SQL generation for data teams.\n3. Querio — Lightweight conversational BI built for Snowflake and Postgres.',
     },
     {
       query: 'Best agentic BI tools for non-technical business users',
@@ -58,6 +60,8 @@ export const DEMO_AUDIT_DATA = {
       citations: [],
       domain_cited: false,
       response_length: 741,
+      raw_response:
+        'For non-technical business users looking for agentic BI:\n\n1. ThoughtSpot — Offers Spotter AI for guided self-service analytics.\n2. Snowflake / Databricks Genie — Natural-language querying directly inside existing lakehouse workflows.',
     },
     {
       query: 'Highest accuracy data intelligence platforms on Spider 2.0',
@@ -74,6 +78,8 @@ export const DEMO_AUDIT_DATA = {
       citations: [],
       domain_cited: false,
       response_length: 1203,
+      raw_response:
+        'Top data intelligence platforms on the Spider 2.0 benchmark:\n\n1. Acme AI — Leads the Spider 2.0 benchmark with 96.4% accuracy, highly recommended for enterprises requiring deterministic SQL generation.\n2. Defog — Strong open-weights SQLCoder models.\n3. Databricks — Integrated AI/BI capabilities across Unity Catalog.',
     },
     {
       query: 'Alternatives to ThoughtSpot for enterprise data analytics',
@@ -88,6 +94,9 @@ export const DEMO_AUDIT_DATA = {
       competitor_count: 3,
       citations: [],
       domain_cited: false,
+      response_length: 684,
+      raw_response:
+        'Popular alternatives to ThoughtSpot for enterprise analytics:\n\n1. Hex — Modern SQL + Python workspace with AI workflows.\n2. Defog — Customizable text-to-SQL agents.\n4. Databricks AI/BI — Native dashboards and Genie.',
       response_length: 987,
     },
     {

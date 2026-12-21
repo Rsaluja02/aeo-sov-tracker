@@ -15,6 +15,7 @@ export default function LandingPage({
   onSaved,
   onRunAudit,
   onViewDashboard,
+  onResetDemo,
   hasAuditData,
 }) {
   const [cfg, setCfg] = useState(() => ({
@@ -118,6 +119,15 @@ export default function LandingPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
+          {onResetDemo && (
+            <button
+              type="button"
+              onClick={onResetDemo}
+              className="font-mono text-xs tracking-wider uppercase px-3 py-3 text-cyber-muted hover:text-cyber-text transition-colors whitespace-nowrap"
+            >
+              RESET TO DEMO
+            </button>
+          )}
           {hasAuditData && (
             <button
               type="button"

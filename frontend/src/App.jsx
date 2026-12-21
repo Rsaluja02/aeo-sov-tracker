@@ -9,6 +9,13 @@ import SettingsDrawer from './components/SettingsDrawer'
 import LandingPage from './components/LandingPage'
 import { getConfig, getLatest, getSample, isHostedBackendConfigured, wakeUpBackend } from './api'
 import { DEMO_CONFIG, DEMO_AUDIT_DATA } from './demoData'
+import {
+  loadSavedConfig,
+  saveConfigToStorage,
+  loadSavedAudit,
+  saveAuditToStorage,
+  clearSavedState,
+} from './storage'
 import { RefreshCw, WifiOff } from 'lucide-react'
 
 function StatusBar({ data }) {
@@ -77,20 +84,37 @@ export default function App() {
 
   const loadData = useCallback(async () => {
     setLoading(true)
+    const savedCfg = loadSavedConfig()
+    const savedAudit = loadSavedAudit()
+
+    // In hosted mode (GitHub Pages + Render), load saved browser state immediately
+    // instead of overwriting with Render's default AcmeAI config.json
+    if (isHostedBackendConfigured()) {
+      setConfig(savedCfg || DEMO_CONFIG)
+      setData(savedAudit || DEMO_AUDIT_DATA)
+      setBackendOnline(true)
+      setLoading(false)
+      return
+    }
+
     try {
       const [cfg, latest] = await Promise.all([getConfig(), getLatest()])
-      setConfig(cfg)
-      setData(latest)
+      setConfig(savedCfg || cfg)
+      setData(savedAudit || latest)
       setBackendOnline(true)
     } catch {
-      // Backend offline (e.g. GitHub Pages) — fall back to static demo data
+      // Backend offline — fall back to saved browser state or static demo data
       setBackendOnline(false)
-      setConfig(DEMO_CONFIG)
-      try {
-        const sample = await getSample()
-        setData(sample)
-      } catch {
-        setData(DEMO_AUDIT_DATA)
+      setConfig(savedCfg || DEMO_CONFIG)
+      if (savedAudit) {
+        setData(savedAudit)
+      } else {
+        try {
+          const sample = await getSample()
+          setData(sample)
+        } catch {
+          setData(DEMO_AUDIT_DATA)
+        }
       }
     } finally {
       setLoading(false)
@@ -107,13 +131,21 @@ export default function App() {
   }, [loadData])
 
   const handleAuditComplete = (result) => {
+    saveAuditToStorage(result)
     setData(result)
     setAuditOpen(false)
     setView('dashboard')
   }
 
   const handleConfigSaved = (newConfig) => {
+    saveConfigToStorage(newConfig)
     setConfig(newConfig)
+  }
+
+  const handleResetDemo = () => {
+    clearSavedState()
+    setConfig(DEMO_CONFIG)
+    setData(DEMO_AUDIT_DATA)
   }
 
   if (loading) {
@@ -148,6 +180,7 @@ export default function App() {
             onSaved={handleConfigSaved}
             onRunAudit={() => setAuditOpen(true)}
             onViewDashboard={() => setView('dashboard')}
+            onResetDemo={handleResetDemo}
             hasAuditData={Boolean(data)}
           />
         ) : data ? (
