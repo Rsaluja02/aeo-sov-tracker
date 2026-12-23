@@ -76,6 +76,22 @@ export default function LandingPage({
     queries: cfg.queries.map((q) => q.trim()).filter(Boolean),
   })
 
+  const handleClearAll = () => {
+    const emptyCfg = {
+      company_name: '',
+      domain: '',
+      industry: '',
+      default_engine: cfg.default_engine || 'gemini',
+      aliases: [],
+      competitors: [],
+      queries: [...DEFAULT_FIVE_QUERIES],
+    }
+    setCfg(emptyCfg)
+    setError('')
+    setSaved(false)
+    onSaved?.({ ...emptyCfg, queries: [] })
+  }
+
   const handleSave = async (thenRun = false) => {
     setSaving(true)
     setError('')
@@ -119,11 +135,18 @@ export default function LandingPage({
         </div>
 
         <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={handleClearAll}
+            className="font-mono text-xs tracking-wider uppercase px-3 py-2.5 rounded-lg border border-cyber-border text-cyber-muted hover:text-cyber-red hover:border-cyber-red transition-colors whitespace-nowrap"
+          >
+            CLEAR ALL
+          </button>
           {onResetDemo && (
             <button
               type="button"
               onClick={onResetDemo}
-              className="font-mono text-xs tracking-wider uppercase px-3 py-3 text-cyber-muted hover:text-cyber-text transition-colors whitespace-nowrap"
+              className="font-mono text-xs tracking-wider uppercase px-3 py-2.5 text-cyber-muted hover:text-cyber-text transition-colors whitespace-nowrap"
             >
               RESET TO DEMO
             </button>
