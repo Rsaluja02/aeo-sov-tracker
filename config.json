@@ -36,7 +36,7 @@
             "env_var": "PERPLEXITY_API_KEY"
         },
         "groq": {
-            "model": "llama-3.3-70b-versatile",
+            "model": "openai/gpt-oss-120b",
             "env_var": "GROQ_API_KEY"
         },
         "claude": {

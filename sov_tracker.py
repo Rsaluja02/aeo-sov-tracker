@@ -137,8 +137,8 @@ def query_perplexity(prompt, api_key, model="sonar-pro"):
         return None, f"Parsing error: {e}"
 
 
-def query_groq(prompt, api_key, model="llama-3.3-70b-versatile"):
-    """Query Groq API (Llama 3.3 70B)."""
+def query_groq(prompt, api_key, model="openai/gpt-oss-120b"):
+    """Query Groq API (GPT-OSS 120B)."""
     if not requests:
         return None, "requests library is required (pip install requests)"
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
@@ -147,6 +147,13 @@ def query_groq(prompt, api_key, model="llama-3.3-70b-versatile"):
         res = requests.post("https://api.groq.com/openai/v1/chat/completions", headers=headers, json=data, timeout=30)
     except Exception as e:
         return None, str(e)
+
+    if res.status_code == 404 and model != "openai/gpt-oss-120b":
+        data["model"] = "openai/gpt-oss-120b"
+        try:
+            res = requests.post("https://api.groq.com/openai/v1/chat/completions", headers=headers, json=data, timeout=30)
+        except Exception as e:
+            return None, str(e)
 
     if res.status_code != 200:
         return None, f"HTTP {res.status_code}: {res.text[:200]}"
