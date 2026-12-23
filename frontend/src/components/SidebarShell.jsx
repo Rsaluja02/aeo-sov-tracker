@@ -14,6 +14,8 @@ const ENGINE_LABELS = {
   gemini: 'Gemini',
   openai: 'OpenAI',
   perplexity: 'Perplexity',
+  groq: 'Groq',
+  claude: 'Claude',
   demo: 'Demo Data',
 }
 
@@ -24,6 +26,7 @@ export default function SidebarShell({
   onChangeView,
   onRunAudit,
   onOpenSettings,
+  onClearAll,
   searchQuery,
   onSearchChange,
   running,
@@ -201,6 +204,15 @@ export default function SidebarShell({
                 <span className="w-1.5 h-1.5 rounded-full bg-teal-500" />
                 {ENGINE_LABELS[engine] || 'Gemini'}
               </span>
+              {onClearAll && (
+                <button
+                  type="button"
+                  onClick={onClearAll}
+                  className="btn-cyber-secondary text-zinc-600 hover:text-rose-600 hover:border-rose-300"
+                >
+                  Clear All
+                </button>
+              )}
               <button
                 type="button"
                 onClick={onOpenSettings}

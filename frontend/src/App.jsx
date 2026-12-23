@@ -160,6 +160,23 @@ export default function App() {
     setData(DEMO_AUDIT_DATA)
   }
 
+  const handleClearAll = () => {
+    clearSavedState()
+    const emptyCfg = {
+      company_name: '',
+      domain: '',
+      industry: '',
+      default_engine: config?.default_engine || 'gemini',
+      aliases: [],
+      competitors: [],
+      queries: [],
+    }
+    saveConfigToStorage(emptyCfg)
+    setConfig(emptyCfg)
+    setData(null)
+    setView('landing')
+  }
+
   if (loading) {
     return (
       <div className="min-h-screen bg-cyber-bg flex items-center justify-center">
@@ -182,6 +199,7 @@ export default function App() {
         onChangeView={setView}
         onRunAudit={() => setAuditOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
+        onClearAll={handleClearAll}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         running={running}
