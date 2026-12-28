@@ -7,6 +7,7 @@ import QueryExplorer from './components/QueryExplorer'
 import AuditModal from './components/AuditModal'
 import SettingsDrawer from './components/SettingsDrawer'
 import LandingPage from './components/LandingPage'
+import PrintReport from './components/PrintReport'
 import { getConfig, getLatest, getSample, isHostedBackendConfigured, wakeUpBackend } from './api'
 import { DEMO_CONFIG, DEMO_AUDIT_DATA } from './demoData'
 import {
@@ -192,6 +193,8 @@ export default function App() {
 
   return (
     <>
+      <PrintReport data={data} config={config} />
+      <div className="print:hidden">
       <SidebarShell
         company={config?.company_name || data?.meta?.company}
         engine={config?.default_engine || data?.meta?.engine}
@@ -270,6 +273,7 @@ export default function App() {
       />
 
       {!backendOnline && <BackendOffline />}
+      </div>
     </>
   )
 }
